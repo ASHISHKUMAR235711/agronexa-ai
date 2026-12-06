@@ -9,12 +9,13 @@
 
 <div align="center">
 
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=1000&color=16A34A&center=true&vCenter=true&width=850&lines=Smart+Agriculture+Powered+by+AI;Intelligent+Crop+Disease+Detection;RAG-Based+Agricultural+Advisory;Voice+%7C+Text+%7C+Image+%7C+Weather" />
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=1000&color=16A34A&center=true&vCenter=true&width=850&lines=Smart+Agriculture+Powered+by+AI;Gemini+Vision+Crop+Disease+Diagnosis;Verified+ICAR+%26+PAU+Advisory+Knowledge;Voice+%7C+Text+%7C+Image+%7C+Live+Weather" />
 
 ![Project](https://img.shields.io/badge/Project-AgroNexa%20AI-16A34A?style=for-the-badge)
-![Domain](https://img.shields.io/badge/Domain-AI%20%7C%20ML%20%7C%20Agriculture-228B22?style=for-the-badge)
-![Status](https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge)
-![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
+![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-5+-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Express](https://img.shields.io/badge/Express-4-000000?style=for-the-badge&logo=express&logoColor=white)
+![Gemini AI](https://img.shields.io/badge/Google-Gemini%20AI-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)
 
 **Growing a Smarter Agricultural Future Through Artificial Intelligence.**
 
@@ -24,15 +25,13 @@
 
 ## 🌍 About the Project
 
-**AgroNexa AI** is a multimodal AI-powered agricultural advisory platform designed to help farmers make smarter and more informed farming decisions.
+**AgroNexa AI** is a full-stack multimodal agricultural advisory and crop health web application inspired by **Smart India Hackathon 2025 (SIH25076)**.
 
-It combines Deep Learning, Large Language Models (LLMs), Retrieval-Augmented Generation (RAG), and weather intelligence to provide personalized agricultural assistance.
-
-Farmers can interact through images, text, and voice to identify potential crop diseases, ask agricultural questions, and receive recommendations in supported regional languages.
+It brings together **Google Gemini multimodal vision**, a **verified agronomy citation registry (ICAR / PAU / IARI / MoA&FW)**, **live Open-Meteo weather & geocoding intelligence**, **spray suitability evaluation**, and **11-language regional UI & voice support** in a single React + TypeScript + Express platform.
 
 ### 🎯 Our Mission
 
-To make reliable agricultural knowledge and intelligent farming assistance accessible to every farmer.
+To make reliable agricultural knowledge, crop disease triage, and weather-aware field guidance accessible to every farmer in their preferred language.
 
 ---
 
@@ -40,100 +39,56 @@ To make reliable agricultural knowledge and intelligent farming assistance acces
 
 Farmers face several challenges in modern agriculture:
 
-- Difficulty identifying crop diseases at an early stage.
-- Limited access to reliable fertilizer and pesticide information.
-- Lack of weather-aware agricultural recommendations.
-- Language barriers in accessing agricultural knowledge.
-- Limited access to agricultural experts.
-- Generic AI answers that may not be supported by verified information.
-
-## 💡 Our Solution
-
-AgroNexa AI aims to address these challenges through a unified agricultural intelligence platform.
-
-The system combines:
-
-1. AI-powered crop disease detection.
-2. RAG-based agricultural knowledge retrieval.
-3. Multilingual voice and text interaction.
-4. Location-based weather intelligence.
-5. Personalized agricultural recommendations.
-6. Human expert escalation.
+- Difficulty identifying crop diseases, pest damage, and nutrient deficiencies at an early stage.
+- Limited access to verified fertilizer, crop protection, and spraying protocols.
+- Lack of weather-aware spraying and irrigation guidance (wind drift, rain wash-off, evaporation risk).
+- Language barriers when accessing technical agricultural resources.
+- Limited access to agricultural extension officers and Krishi Vigyan Kendra (KVK) specialists.
+- Generic AI answers that lack verified institutional citations or safety guardrails.
 
 ---
 
-## ✨ Key Features
+## 💡 Implemented Features & Capabilities
 
+### 🌿 1. AI Crop Disease Diagnosis (`POST /api/diagnosis`)
+- Upload crop, leaf, stem, or field images (`.jpg`, `.png`, `.webp`), with optional crop hints and regional context.
+- Client-side image resizing and JPEG compression (up to `1280px`) via HTML5 Canvas (`src/services/diagnosisService.ts`) before upload.
+- Server-side multimodal analysis powered by **Google Gemini (`@google/genai`)** with structured JSON schema output (`server.ts`) returning:
+  - Plant/crop verification (`isPlantImage`) and crop identification (common + scientific name)
+  - Detected condition, confidence percentage, severity (`Healthy`, `Mild`, `Moderate`, `Severe`), yield impact estimate, and recommended action window
+  - Observed visual symptoms, immediate **Protection Guide**, long-term prevention tips, and **4 structured Next Step cards** (`Cultural`, `Biological`, `Chemical (Safety First)`, `Monitoring`)
+  - Matched verified ICAR/PAU citations and mandatory KVK safety disclaimer
 
-### 🌿 1. AI-Based Crop Disease Detection
+### 🤖 2. RAG-Backed Agricultural Assistant & Citation Registry
+- Interactive advisory chat (`AgriculturalAssistant.tsx`) backed by `src/services/aiService.ts` and `src/services/ragService.ts`.
+- Matches farmer queries against verified Indian agronomy references (`VERIFIED_RAG_SOURCES`), including:
+  - **Punjab Agricultural University (PAU)** — Wheat Yellow Rust & Rabi Package of Practices
+  - **ICAR-NRRI** — Integrated Management of Rice Blast & Sheath Blight
+  - **IARI, New Delhi** — Standard Operating Procedures for Chemical & Bio-pesticide Spraying
+  - **ICAR-CICR** — Cotton Leaf Curl Virus (CLCuV) & Whitefly Management
+  - **ICAR-IIVR** — Early Blight of Tomato Diagnostics
+  - **MoA&FW** — PMKSY Micro-Irrigation Guidelines
+- Inspectable citation details via `SourceDetailModal.tsx`, confidence scoring, and low-confidence expert escalation flags.
 
-- Upload crop leaf images for disease identification.
-- Deep learning-based image classification.
-- Prediction confidence scores.
-- Disease prevention and treatment information.
-- Support for additional crops and diseases as datasets expand.
+### 🎙️ 3. Multilingual UI & Browser Voice Interaction
+- **11 supported Indian & global languages** in `src/context/LanguageContext.tsx`: English, Punjabi, Hindi, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, and Odia.
+- Hands-free voice query capture via the browser **Web Speech API** (`SpeechRecognition` / `webkitSpeechRecognition` in `VoiceInterfaceModal.tsx`) mapped to regional BCP-47 tags (e.g., `pa-IN`, `hi-IN`, `en-IN`).
 
-**Proposed models:**
-- ResNet50
-- MobileNetV2
-- EfficientNet
-- Custom CNN
+### 🌦️ 4. Live Weather Intelligence & Spray Advisory
+- **Live Weather & Climate Dashboard** (`WeatherView.tsx`, `src/services/weatherService.ts`):
+  - Real-time weather and 7-day forecasts fetched from the **Open-Meteo Forecast API** (`api.open-meteo.com`).
+  - Automatic GPS location detection via the browser **Geolocation API** paired with **BigDataCloud Reverse Geocoding** (`api.bigdatacloud.net`), plus preset Indian agricultural belts (Jalandhar, Ludhiana, Karnal, Bathinda, Nagpur, Pune).
+  - Computed agronomic risk indicators: Fungal Disease Risk, Rain Wash-Off Risk, Crop Heat Stress, Humidity Risk, and Spray Suitability.
+- **Weather-Aware Spray Advisory** (`SprayAdvisory.tsx`, `src/services/sprayEvaluationService.ts`, `src/services/geocodingService.ts`):
+  - Resolves custom farm town/city/district queries using the **Open-Meteo Geocoding API**.
+  - Evaluates 12-hour hourly spray windows against crop- and product-specific thresholds (wind speed, wind gusts, thermal inversion calm-wind checks, rain-fast window probability, ambient temperature, relative humidity, and **wet-bulb depression / Delta T** calculated using Stull's 2011 empirical formula).
+  - Strictly enforces safety-first guidance (no pesticide dosage prescriptions; advises verifying statutory labels and consulting local KVK officers).
 
-### 🤖 2. RAG-Based Agricultural Chatbot
-
-An intelligent agricultural assistant that answers farming-related questions using verified knowledge sources.
-
-- Context-aware question answering.
-- Agricultural document retrieval.
-- Semantic search using embeddings.
-- Vector database integration.
-- LLM-powered response generation.
-- Source-backed answers.
-
-**RAG Pipeline:**
-
-Documents → Text Extraction → Chunking → Embeddings → Vector Database → Retrieval → LLM → Response
-
-### 🎙️ 3. Multimodal Interaction
-
-Farmers can communicate using:
-
-| Input | Function |
-|---|---|
-| 📝 Text | Agricultural questions |
-| 🎙️ Voice | Spoken farming queries |
-| 📸 Image | Crop disease diagnosis |
-
-Additional capabilities:
-- Speech-to-text.
-- Text-to-speech.
-- Regional language support.
-- Hands-free interaction.
-
-### 🌦️ 4. Weather Intelligence
-
-Weather information can help farmers make better agricultural decisions.
-
-Parameters:
-- Temperature.
-- Humidity.
-- Rainfall probability.
-- Wind speed.
-- Weather forecasts.
-
-Applications:
-- Weather-aware spraying advisories.
-- Rainfall-based recommendations.
-- Location-specific farming guidance.
-
-All chemical application guidance must follow approved product labels and local agricultural regulations.
-
-### 👨‍🌾 5. Expert Escalation
-
-- Identify complex or low-confidence queries.
-- Forward unresolved cases to agricultural experts.
-- Maintain query history.
-- Support expert-reviewed recommendations.
+### 👨‍🌾 5. Farm Operations, History & Expert Escalation
+- **Farmer Dashboard** (`FarmerDashboard.tsx`) with quick multimodal actions and live weather overview.
+- **My Crops & Farm Management** (`MyCropsView.tsx`, `FarmManagementView.tsx`) with `localStorage` persistence for crop plots, soil types, irrigation methods, and growth stages.
+- **Advisory History & Expert Consultation** (`AdvisoryHistoryView.tsx`, `ExpertConsultationView.tsx`) for reviewing past diagnoses and escalating unresolved cases to agricultural experts.
+- **Role-Based Demo Mode & Admin View** (`AuthContext.tsx`, `AuthView.tsx`, `AdminDashboardView.tsx`, `ProfileSettingsView.tsx`) supporting Farmer, Expert, and Admin personas.
 
 ---
 
@@ -141,226 +96,159 @@ All chemical application guidance must follow approved product labels and local 
 
 ```mermaid
 flowchart TD
-    A["Farmer"] --> B["AgroNexa AI Interface"]
+    A["Farmer / User Browser"] --> B["React 19 + TypeScript + Vite SPA"]
 
-    B --> C["Multimodal Processing"]
+    B --> C["Multimodal Inputs"]
+    C --> D["Crop Photo Upload (Canvas Resize)"]
+    C --> E["Voice Query (Web Speech API)"]
+    C --> F["Text Query & Farm Context"]
 
-    C --> D["Image Processing"]
-    C --> E["Voice Processing"]
-    C --> F["Text Processing"]
+    D --> G["Express Backend (POST /api/diagnosis)"]
+    G --> H["Google Gemini API (@google/genai)"]
+    H --> I["Structured JSON Diagnosis + Safety Disclaimer"]
 
-    D --> G["Deep Learning Model"]
-    E --> H["Speech Recognition"]
-    F --> I["RAG Engine"]
+    E --> J["AI Advisory & RAG Matcher"]
+    F --> J
+    J --> K["Verified ICAR / PAU / IARI Citations"]
 
-    H --> I
+    B --> L["Geolocation + Open-Meteo Geocoding & Weather APIs"]
+    L --> M["Delta-T & Spray Suitability Engine"]
 
-    G --> J["Recommendation Engine"]
-    I --> J
-
-    K["Weather API"] --> J
-    L["Location Intelligence"] --> J
-
-    J --> M["Agricultural Advisory"]
-    M --> N["Text and Voice Response"]
-    M --> O["Expert Escalation"]
+    I --> N["Farmer Dashboard, History & Expert Escalation"]
+    K --> N
+    M --> N
 ```
 
 ---
 
-## 🔄 How It Works
-
-1. Farmer opens the application.
-2. Farmer submits a question through text, voice, or image.
-3. The system identifies the input type.
-4. Crop images are processed by the disease detection model.
-5. Agricultural questions are processed through the RAG pipeline.
-6. Weather and location information are retrieved when relevant.
-7. The recommendation engine generates an appropriate response.
-8. The farmer receives assistance in a supported language.
-9. Complex queries can be forwarded to agricultural experts.
-
----
-
-## 🧠 RAG Architecture
-
-```mermaid
-flowchart LR
-    A["Agricultural Documents"] --> B["Document Loader"]
-    B --> C["Text Extraction"]
-    C --> D["Chunking"]
-    D --> E["Embedding Model"]
-    E --> F["Vector Database"]
-
-    G["Farmer Query"] --> H["Query Embedding"]
-    H --> I["Semantic Retrieval"]
-    F --> I
-
-    I --> J["Relevant Context"]
-    J --> K["Large Language Model"]
-    K --> L["Grounded Answer"]
-    L --> M["Source References"]
-```
-
-### Potential Knowledge Sources
-
-- Indian Council of Agricultural Research (ICAR).
-- State Agricultural Universities.
-- Government agricultural advisories.
-- Verified crop disease management guidelines.
-- Agricultural research publications.
-
----
-
-## 🛠️ Technology Stack
+## 🛠️ Technology Stack (Actual Implementation)
 
 ### Frontend
+![React](https://img.shields.io/badge/React_19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite_8-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS_v4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
 
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
+- **UI & Animation**: `react` `^19.0.1`, `react-dom` `^19.0.1`, `tailwindcss` `^4.3.3` (`@tailwindcss/vite`), `lucide-react` `^0.546.0`, `motion` `^12.23.24`
+- **Browser APIs**: Web Speech API (`SpeechRecognition`), Geolocation API, HTML5 Canvas, `localStorage`
 
-### Backend
+### Backend & Tooling
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express_4-000000?style=for-the-badge&logo=express&logoColor=white)
+![Bun](https://img.shields.io/badge/Bun-000000?style=for-the-badge&logo=bun&logoColor=white)
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+- **Server & Runtime**: `express` `^4.21.2`, `tsx` `^4.21.0`, `dotenv` `^17.2.3`, `esbuild` `^0.25.0`, `bun.lock`
 
-### AI and Machine Learning
+### AI, Weather & Geospatial APIs
+![Google Gemini](https://img.shields.io/badge/Google_GenAI_SDK-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white)
+![Open-Meteo](https://img.shields.io/badge/Open--Meteo_API-FF7A00?style=for-the-badge)
 
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![TensorFlow](https://img.shields.io/badge/TensorFlow-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)
-![OpenCV](https://img.shields.io/badge/OpenCV-27338e?style=for-the-badge&logo=opencv&logoColor=white)
-
-### Generative AI and RAG
-
-![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?style=for-the-badge)
-![FAISS](https://img.shields.io/badge/FAISS-Vector_Search-blue?style=for-the-badge)
-![HuggingFace](https://img.shields.io/badge/HuggingFace-FFD21E?style=for-the-badge&logo=huggingface&logoColor=black)
-
-### Database and Deployment
-
-![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
-
-*The technology stack represents the proposed implementation choices and may change during development.*
+- **Multimodal Vision AI**: `@google/genai` (`^3.6.1`) running server-side in `server.ts`
+- **Weather & Geocoding**: Open-Meteo Forecast API, Open-Meteo Geocoding API, BigDataCloud Reverse Geocoding API
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-AgroNexa-AI/
-│
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   └── services/
-│   └── package.json
-│
-├── backend/
-│   ├── routes/
-│   ├── services/
-│   ├── models/
-│   └── main.py
-│
-├── ai_models/
-│   ├── disease_detection/
-│   ├── training/
-│   └── evaluation/
-│
-├── rag_engine/
-│   ├── document_loader/
-│   ├── embeddings/
-│   ├── retrieval/
-│   └── vector_store/
-│
-├── datasets/
-├── notebooks/
-├── screenshots/
-├── assets/
-├── docs/
-├── tests/
-│
-├── .env.example
-├── .gitignore
+AgroNexa-Ai-main/
+├── public/
+│   └── assets/aistudio/              # Static visual assets
+├── src/
+│   ├── components/
+│   │   ├── admin/                    # AdminDashboardView.tsx
+│   │   ├── assistant/                # AgriculturalAssistant.tsx
+│   │   ├── auth/                     # AuthView.tsx
+│   │   ├── crops/                    # MyCropsView.tsx
+│   │   ├── dashboard/                # FarmerDashboard.tsx
+│   │   ├── diagnosis/                # CropDiagnosis.tsx
+│   │   ├── expert/                   # ExpertConsultationView.tsx
+│   │   ├── farm/                     # FarmManagementView.tsx
+│   │   ├── history/                  # AdvisoryHistoryView.tsx
+│   │   ├── landing/                  # LandingPage.tsx
+│   │   ├── layout/                   # AppLayout, Navbar, Sidebar, MobileBottomNav
+│   │   ├── profile/                  # ProfileSettingsView.tsx
+│   │   ├── spray/                    # SprayAdvisory.tsx
+│   │   ├── ui/                       # VoiceInterfaceModal, SourceDetailModal
+│   │   └── weather/                  # WeatherView.tsx
+│   ├── context/                      # AuthContext, LanguageContext, ToastContext
+│   ├── services/                     # aiService, cropService, diagnosisService,
+│   │                                 # expertService, farmService, geocodingService,
+│   │                                 # historyService, ragService, sprayService,
+│   │                                 # sprayEvaluationService, weatherService
+│   ├── types/                        # Shared TypeScript interfaces (index.ts)
+│   ├── App.tsx
+│   ├── main.tsx
+│   └── index.css
+├── server.ts                         # Express server + /api/diagnosis + Vite middleware
+├── index.html                        # HTML entry point & Google Fonts
+├── metadata.json                     # App permissions (camera, mic, geolocation)
+├── package.json                      # Dependencies & scripts
+├── tsconfig.json                     # TypeScript configuration
+├── vite.config.ts                    # Vite + React + Tailwind v4 configuration
+├── bun.lock                          # Bun lockfile
+├── .env.example                      # Environment variable template
 └── README.md
 ```
 
-*This is the proposed structure; directories and files will be added as development progresses.*
+---
+
+## 🚀 Getting Started
+
+### 1. Prerequisites
+- **Node.js** (v20+ recommended) or **Bun**
+- A **Google Gemini API Key** (`GEMINI_API_KEY`) for live crop image diagnosis (`/api/diagnosis`)
+
+### 2. Install Dependencies
+```bash
+npm install
+# or
+bun install
+```
+
+### 3. Configure Environment Variables
+Copy `.env.example` to `.env` and set your Gemini API key:
+```bash
+cp .env.example .env
+```
+
+```env
+GEMINI_API_KEY="YOUR_GEMINI_API_KEY"
+APP_URL="http://localhost:3000"
+```
+
+### 4. Run in Development
+```bash
+npm run dev
+```
+This starts `server.ts` via `tsx`, mounting Vite in middleware mode on `http://localhost:3000`.
+
+### 5. Typecheck & Production Build
+```bash
+npm run lint     # Runs tsc --noEmit
+npm run build    # Builds frontend assets into dist/
+NODE_ENV=production npm start
+```
 
 ---
 
-## 📊 Model Evaluation
+## 🔐 Responsible AI & Agronomic Safety
 
-The crop disease detection component will be evaluated using:
+AgroNexa AI is designed as an agricultural decision-support platform, not a replacement for qualified agricultural experts:
 
-| Metric | Purpose |
-|---|---|
-| Accuracy | Overall prediction correctness |
-| Precision | Correct positive predictions |
-| Recall | Identification of positive cases |
-| F1-Score | Balance between precision and recall |
-| Confusion Matrix | Class-wise performance |
-| Inference Time | Prediction speed |
-
-### Proposed Model Comparison
-
-- Custom CNN
-- ResNet50
-- MobileNetV2
-- EfficientNet
-
-The final model will be selected using experimental performance, generalization, and computational efficiency.
+- Crop diagnosis outputs explicitly state prediction confidence and advise verifying treatments with local **Krishi Vigyan Kendra (KVK)** or extension specialists.
+- Spray suitability evaluations never prescribe pesticide dosages and highlight label compliance, drift thresholds, and rain-fast intervals.
+- All RAG citations point to documented ICAR, PAU, IARI, CICR, IIVR, or MoA&FW reference identifiers.
+- Note: The chat assistant (`aiService.ts`) currently uses a curated client-side knowledge base and `localStorage` for demo persistence, while crop image diagnosis (`POST /api/diagnosis`) and weather/geocoding features make live API calls.
 
 ---
 
-## 📚 Potential Datasets
+## 🔮 Future Scope
 
-| Dataset | Application |
-|---|---|
-| PlantVillage | Crop disease classification |
-| PlantDoc | Real-world plant disease detection |
-| Custom field images | Real-world validation |
-
-The project aims to evaluate generalization beyond controlled laboratory images.
-
----
-
-## 🎯 Expected Outcomes
-
-1. Multimodal agricultural assistant.
-2. AI-based crop disease detection.
-3. RAG-based agricultural knowledge engine.
-4. Weather-aware agricultural recommendations.
-5. Regional language accessibility.
-6. Expert escalation mechanism.
-
----
-
-## 🚀 Future Scope
-
-- IoT-based soil health monitoring.
-- Satellite-based crop monitoring.
-- Crop yield prediction.
-- Smart fertilizer optimization.
-- Offline-first mobile application.
-- Additional Indian regional languages.
-- Integration with government agricultural services.
-
----
-
-## 🔐 Responsible AI
-
-AgroNexa AI is designed as an agricultural decision-support platform, not a replacement for qualified agricultural experts.
-
-- Use verified agricultural information.
-- Display prediction uncertainty.
-- Escalate low-confidence cases.
-- Follow approved pesticide and fertilizer guidelines.
-- Protect user images and location data.
-- Provide supporting references for RAG-generated answers.
+- Connect the conversational assistant (`aiService.ts`) directly to live server-side Gemini + vector embedding retrieval over full ICAR/SAU PDF bulletins.
+- Persistent backend database storage (replacing `localStorage` demo persistence) for multi-device farmer profiles, crop logs, and expert escalation tickets.
+- Offline-first PWA support for low-connectivity rural regions.
+- Soil health card & satellite NDVI integration.
 
 ---
 
@@ -369,17 +257,10 @@ AgroNexa AI is designed as an agricultural decision-support platform, not a repl
 Contributions are welcome!
 
 1. Fork this repository.
-2. Create a feature branch.
-3. Implement your changes.
-4. Test your implementation.
+2. Create a feature branch: `git checkout -b feature/your-feature-name`
+3. Commit your changes: `git commit -m "Add: describe your feature"`
+4. Push to your branch: `git push origin feature/your-feature-name`
 5. Submit a pull request.
-
-```bash
-git checkout -b feature/your-feature-name
-git add .
-git commit -m "Add: describe your feature"
-git push origin feature/your-feature-name
-```
 
 ---
 
@@ -392,7 +273,7 @@ git push origin feature/your-feature-name
 | Problem Statement ID | SIH25076 |
 | Domain | Agriculture and Artificial Intelligence |
 | Project Category | Multimodal AI / Generative AI |
-| Status | In Development |
+| Status | Active Development (Web Prototype) |
 
 ---
 
@@ -400,7 +281,7 @@ git push origin feature/your-feature-name
 
 **AgroNexa AI Development Team**
 
-Building intelligent agricultural solutions through Artificial Intelligence, Deep Learning, and Generative AI.
+Building intelligent agricultural solutions through Multimodal AI, Web Engineering, and Verified Agronomy Data.
 
 ---
 
