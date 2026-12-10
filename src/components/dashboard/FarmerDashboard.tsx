@@ -30,6 +30,13 @@ interface FarmerDashboardProps {
   onOpenVoice: () => void;
 }
 
+const HEALTH_SCORE_WEIGHT: Record<Crop['health'], number> = {
+  Healthy: 100,
+  Monitor: 65,
+  'Action Needed': 35,
+  Critical: 15,
+};
+
 export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({ onNavigate, onOpenVoice }) => {
   const { user } = useAuth();
   const { t } = useLanguage();
@@ -86,6 +93,34 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({ onNavigate, on
   const displayedLocation =
     weather?.locationName ||
     `${user?.farmLocation.village || 'Nurpur Bedi'}, ${user?.farmLocation.district || 'Jalandhar'}, ${user?.farmLocation.state || 'Punjab'}`;
+
+  const totalPlots = crops.length;
+  const healthyPlots = crops.filter((c) => c.health === 'Healthy').length;
+  const monitorPlots = crops.filter((c) => c.health === 'Monitor').length;
+  const actionPlots = crops.filter(
+    (c) => c.health === 'Action Needed' || c.health === 'Critical'
+  ).length;
+  const nonOptimalPlots = totalPlots - healthyPlots;
+  const healthPercent =
+    totalPlots > 0
+      ? Math.round(
+          crops.reduce((sum, c) => sum + (HEALTH_SCORE_WEIGHT[c.health] ?? 100), 0) / totalPlots
+        )
+      : 0;
+  const totalAcres = crops
+    .reduce((sum, c) => sum + (Number(c.areaAcres) || 0), 0)
+    .toFixed(1);
+
+  const overallHealthBadge =
+    totalPlots === 0
+      ? { label: 'No Crops', classes: 'text-stone-600 bg-stone-100 border-stone-200', scoreColor: 'text-stone-700' }
+      : crops.some((c) => c.health === 'Critical')
+      ? { label: 'Critical', classes: 'text-rose-800 bg-rose-50 border-rose-200', scoreColor: 'text-rose-700' }
+      : actionPlots > 0
+      ? { label: 'Action Needed', classes: 'text-rose-800 bg-rose-50 border-rose-200', scoreColor: 'text-rose-700' }
+      : monitorPlots > 0
+      ? { label: 'Monitor', classes: 'text-amber-800 bg-amber-50 border-amber-200', scoreColor: 'text-amber-700' }
+      : { label: 'Healthy', classes: 'text-emerald-800 bg-emerald-50 border-emerald-200', scoreColor: 'text-emerald-700' };
 
   return (
     <div className="space-y-6">
@@ -167,14 +202,30 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({ onNavigate, on
             <Sprout className="w-4 h-4 text-emerald-600 group-hover:scale-110 transition-transform" />
           </div>
           <div className="flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-emerald-700 tabular-nums">82%</span>
-            <span className="text-xs font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-              Healthy
+            <span className={`text-3xl font-extrabold tabular-nums ${overallHealthBadge.scoreColor}`}>
+              {totalPlots > 0 ? `${healthPercent}%` : '--%'}
+            </span>
+            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${overallHealthBadge.classes}`}>
+              {overallHealthBadge.label}
             </span>
           </div>
           <div className="mt-3 pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
-            <span>3 of 4 plots optimal</span>
-            <span className="text-amber-700 font-medium">1 plot to monitor</span>
+            <span>
+              {totalPlots > 0 ? `${healthyPlots} of ${totalPlots} plots optimal` : '0 plots tracked'}
+            </span>
+            {totalPlots === 0 ? (
+              <span className="text-stone-500 font-medium">Add a crop plot</span>
+            ) : nonOptimalPlots === 0 ? (
+              <span className="text-emerald-700 font-medium">All plots healthy</span>
+            ) : actionPlots > 0 ? (
+              <span className="text-rose-700 font-medium">
+                {actionPlots} {actionPlots === 1 ? 'plot needs action' : 'plots need action'}
+              </span>
+            ) : (
+              <span className="text-amber-700 font-medium">
+                {monitorPlots} {monitorPlots === 1 ? 'plot to monitor' : 'plots to monitor'}
+              </span>
+            )}
           </div>
         </div>
 
@@ -189,12 +240,12 @@ export const FarmerDashboard: React.FC<FarmerDashboardProps> = ({ onNavigate, on
           </div>
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-extrabold text-stone-900 tabular-nums">
-              {crops.length || 4}
+              {totalPlots}
             </span>
             <span className="text-xs text-stone-500">Cultivated Plots</span>
           </div>
           <div className="mt-3 pt-3 border-t border-stone-100 flex items-center justify-between text-[11px] text-stone-500">
-            <span>Total: 6.3 Acres</span>
+            <span>Total: {totalAcres} Acres</span>
             <span>Rabi / Kharif mix</span>
           </div>
         </div>
